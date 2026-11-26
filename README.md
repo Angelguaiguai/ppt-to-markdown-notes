@@ -1,4 +1,4 @@
-# PPT 转笔记式 Markdown（WorkBuddy Skill）
+# PPT 转笔记式 Markdown（可快速导入为WorkBuddy Skill）
 
 把课堂 PPT / PPTX 课件转换成**笔记式 Markdown**：按知识点分标题（不写"第 N 页"），公式用 LaTeX，示意图裁剪为图片，并附一个可直接导入语雀的 ZIP 包。
 
