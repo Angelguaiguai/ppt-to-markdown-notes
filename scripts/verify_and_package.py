@@ -9,7 +9,9 @@ Checks:
   2. No "## 第 N 页" page-heading remains
   3. `$` delimiters are paired (even count)
   4. ``` code fences are paired (even count)
-  5. Optional: expected number of images in the ZIP (--count)
+  5. No bare < or > inside math (Yuque escapes them to &lt;/&gt; and breaks KaTeX;
+     use \\lt / \\gt instead)
+  6. Optional: expected number of images in the ZIP (--count)
 
 The ZIP places the .md file at the root and all images under <images dir name>/,
 which is the layout Yuque needs to import local images correctly.
@@ -34,6 +36,12 @@ def validate(md_path, images_dir):
     page_headings = re.findall(r"^##\s*第\s*\d+\s*页", text, re.M)
     dollars = text.count("$")
     fences = text.count("```")
+    # Yuque escapes < > into HTML entities even inside $...$, which breaks KaTeX.
+    # Detect bare comparison chars inside math bodies; they must be \\lt / \\gt.
+    math_bare_angle = []
+    for m in re.finditer(r"\$\$?(.*?)\$\$?", text, re.S):
+        if "<" in m.group(1) or ">" in m.group(1):
+            math_bare_angle.append(m.group(1)[:60].replace("\n", "\\n"))
     return {
         "image_refs": len(refs),
         "missing": missing,
@@ -42,6 +50,8 @@ def validate(md_path, images_dir):
         "dollar_pairs_ok": dollars % 2 == 0,
         "fences": fences,
         "fence_pairs_ok": fences % 2 == 0,
+        "math_bare_angle": math_bare_angle,
+        "math_angle_ok": not math_bare_angle,
     }
 
 
@@ -87,6 +97,7 @@ def main():
         and result["page_headings"] == 0
         and result["dollar_pairs_ok"]
         and result["fence_pairs_ok"]
+        and result["math_angle_ok"]
     )
     print(f"[validation] {'PASS' if ok else 'FAIL'}")
     if not ok:
